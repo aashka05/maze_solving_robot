@@ -33,8 +33,8 @@ void setup() {
   //  pinMode(LeftMotorBackward, OUTPUT);
   //  pinMode(RightMotorBackward,  OUTPUT);
 
-  motor1.setSpeed(250);
-  motor3.setSpeed(250);
+  motor1.setSpeed(SPEED_LIMIT_MAX);
+  motor3.setSpeed(SPEED_LIMIT_MAX);
   //motor1.run(FORWARD);
   //motor3.run(FORWARD);
   motor1.run(RELEASE);
@@ -44,16 +44,18 @@ void setup() {
 }
 
 void loop() {
+  int l_dir = 1;
   while(1)
   {
-  //Ghoomar2();
-  //loop_ultrasonic(&g_dist);
-  Ghoomar_Stright(SPEED_LIMIT_LOW, SPEED_LIMIT_HIGH, 100);
-  //while(!SpeedMeasureStop());
-  //Ghoomar_left_right();
-  //SpeedMeasurePrint();
-  delay(10000);
-  SpeedMeasurePrintParam();
-  while(1);
+    // demo 1 Ghoomar_test();
+    //loop_ultrasonic(&g_dist);
+    //while(!SpeedMeasureStop());
+    //Ghoomar_left_right();
+    //SpeedMeasurePrint();
+    
+    Ghoomar_Stright(SPEED_LIMIT_HIGH, SPEED_LIMIT_LOW, 100, l_dir);
+    delay(10000);
+    SpeedMeasurePrintParam();
+    l_dir = l_dir * (-1);
   }
 }

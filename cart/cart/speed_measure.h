@@ -5,15 +5,26 @@
 #define M3_ENCODER_PIN 17   // Connect the encoder's signal pin to Arduino A3 (Interrupt 0)
 #define SLOTS_PER_REV 20 // Number of slots on your encoder wheel
 
-#define SPEED_LIMIT_LOW (170)
-#define SPEED_LIMIT_HIGH (250)
+#define SPEED_LIMIT_MAX (200)
+#define SPEED_LIMIT_LOW (((long)(SPEED_LIMIT_MAX)*170/250))
+#define SPEED_LIMIT_HIGH (SPEED_LIMIT_MAX)
 
 unsigned int m1_pulseCount = 0;
 unsigned int m3_pulseCount = 0;
 unsigned int m_endCount = -1;
 
-unsigned int m1_speed = 250;
-unsigned int m3_speed = 250;
+unsigned int m1_speed = SPEED_LIMIT_MAX;
+unsigned int m3_speed = SPEED_LIMIT_MAX;
+
+void updatespeed(unsigned int* a_speed, int a_diff)
+{
+  unsigned int l_speed = *a_speed;
+  l_speed = l_speed - 4 * a_diff;
+  if(l_speed < SPEED_LIMIT_LOW) l_speed = SPEED_LIMIT_LOW;
+  if(l_speed > SPEED_LIMIT_HIGH) l_speed = SPEED_LIMIT_HIGH;
+
+  *a_speed = l_speed;
+}
 
 void m1_countPulse() {
   m1_pulseCount++;
@@ -22,11 +33,11 @@ void m1_countPulse() {
 
   // update speed
   int l_diff = m1_pulseCount - m3_pulseCount;
-  m1_speed = m1_speed - 2*l_diff;
-  if(m1_speed < SPEED_LIMIT_LOW) m1_speed = SPEED_LIMIT_LOW;
-  if(m1_speed > SPEED_LIMIT_HIGH) m1_speed = SPEED_LIMIT_HIGH;
+  updatespeed(&m1_speed, l_diff);
+  updatespeed(&m3_speed, -l_diff);
   
   motor1.setSpeed(m1_speed);
+  motor3.setSpeed(m3_speed);
   
   if(m1_pulseCount > m_endCount)
     motor1.run(RELEASE);
@@ -37,12 +48,11 @@ void m3_countPulse() {
 
   // update speed
   int l_diff = m3_pulseCount - m1_pulseCount;
-  m3_speed = m3_speed - 2*l_diff;
-  if(m3_speed < SPEED_LIMIT_LOW) m3_speed = SPEED_LIMIT_LOW;
-  if(m3_speed > SPEED_LIMIT_HIGH) m3_speed = SPEED_LIMIT_HIGH;
+  updatespeed(&m3_speed, l_diff);
+  updatespeed(&m1_speed, -l_diff);
   
+  motor1.setSpeed(m1_speed);
   motor3.setSpeed(m3_speed);
-  
   if(m3_pulseCount > m_endCount)
     motor3.run(RELEASE);
 }
@@ -119,4 +129,8 @@ void SpeedMeasurePrintParam(void)
   Serial.print(m1_speed);
   Serial.print(" ");
   Serial.print(m3_speed);  
+  Serial.print(" ");
+  Serial.print(SPEED_LIMIT_LOW);  
+  Serial.print(" ");
+  Serial.println(SPEED_LIMIT_HIGH);  
 }
