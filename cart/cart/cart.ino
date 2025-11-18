@@ -33,19 +33,19 @@ void setup() {
   //  pinMode(LeftMotorBackward, OUTPUT);
   //  pinMode(RightMotorBackward,  OUTPUT);
 
-  motor1.setSpeed(SPEED_LIMIT_HIGH);
-  motor3.setSpeed(SPEED_LIMIT_LOW);
+  //motor1.setSpeed(SPEED_LIMIT_HIGH);
+  //motor3.setSpeed(SPEED_LIMIT_LOW);
   //motor1.run(FORWARD);
   //motor3.run(FORWARD);
-  motor1.run(RELEASE);
-  motor3.run(RELEASE);
+  //motor1.run(RELEASE);
+  //motor3.run(RELEASE);
 
   SpeedMeasureInit();
 }
 
-void loop() {
+void loop0() {
   static int l_dir = 1;
-  Ghoomar_Stright(250, 250, 50, l_dir);
+  Ghoomar_Stright(200, 200, 50, l_dir);
   delay(5000);
   SpeedMeasurePrintParam();
   l_dir = l_dir * (-1);
@@ -53,16 +53,31 @@ void loop() {
 }
 
 void loop1() {
-  while(MeasureDistance() > 15)
+  Ghoomar_test();  
+  int i;  
+  static int l_dir = -1;
+  for(i = 0; i < 4; i++) {
+    Ghoomar_Stright(250, 250, 50, l_dir);
+    delay(5000);
+    SpeedMeasurePrintParam();
+    l_dir = l_dir * (-1);
+    SpeedMeasurePrint();    
+  }
+}
+
+void loop() {
+  int l_dist;
+  m_update_speed = 0;
+  motor1.setSpeed(200);
+  motor3.setSpeed(200);
+
+  while((l_dist = MeasureDistance()) > STOP_DIST)
     Ghoomar_Go();
   Ghoomar_Stop();  
-  //while(1);
   {
-    // demo 1 Ghoomar_test();
     loop_ultrasonic(&g_dist);
     Ghoomer_turn(&g_dist);
     delay(1000);
-    //while(!SpeedMeasureStop());
-    //Ghoomar_left_right();
   }
+  //while(1);
 }

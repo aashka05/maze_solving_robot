@@ -35,7 +35,7 @@ int MeasureDistance() {
   
   float distance = (duration*.0343)/2;
   Serial.print("Distance: ");
-  Serial.println(distance);
+  Serial.println(int(distance));
   delay(100);
 
   return int(distance);
@@ -63,7 +63,7 @@ void loop_ultrasonic(TypeDist* a_dist)
   } 
   delay(300);  
 
-  Serial.print("End: ");
+  Serial.print("Left: ");
   a_dist->lf = MeasureDistance();
   // now scan back from 180 to 0 degrees
   for(angle = END_ANGLE; angle >= START_ANGLE; angle--)    
@@ -73,7 +73,7 @@ void loop_ultrasonic(TypeDist* a_dist)
   } 
   delay(300);                   
 
-  Serial.print("Start: ");
+  Serial.print("Right: ");
   a_dist->rt = MeasureDistance();
   // now scan back from 180 to 0 degrees
   for(angle = START_ANGLE; angle <= STRAIGHT_ANGLE; angle++)    

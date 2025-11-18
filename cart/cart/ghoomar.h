@@ -1,5 +1,6 @@
 
 #define Trun90_COUNT  (15)
+#define STOP_DIST     (14)
 
 void Ghoomar1(void)
 {
@@ -115,17 +116,23 @@ void Ghoomar_Stop()
   motor3.run(RELEASE);  
 }
 
-void Ghoomer_turn(TypeDist* a_dist)
+void Ghoomer_turn(const TypeDist* a_dist)
 {
-  if (a_dist->st < 9)
+  Serial.print("Ghoomer_turn");
+  if (a_dist->st <= STOP_DIST)
   {
+    Serial.print("Ghoomer_turn start");
     if (a_dist->lf > a_dist->rt)
     {
       Ghoomar_left90();
+      delay(500);
+      Serial.print("Ghoomer_turn Left");
     }
     else
     {
       Ghoomar_right90();
+      delay(500);
+      Serial.print("Ghoomer_turn Right");
     }
   }
 }

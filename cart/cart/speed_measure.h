@@ -8,22 +8,24 @@
 //#define SPEED_LIMIT_MAX (200)
 //#define SPEED_LIMIT_LOW (((long)(SPEED_LIMIT_MAX)*170/250))
 #define SPEED_LIMIT_MAX (200)
-#define SPEED_LIMIT_LOW (((long)(SPEED_LIMIT_MAX)*170/250))
+#define SPEED_LIMIT_LOW (((long)(SPEED_LIMIT_MAX)*160/250))
 #define SPEED_LIMIT_HIGH (SPEED_LIMIT_MAX)
 #define SPEED_LIMIT_MID ((long)((SPEED_LIMIT_MAX+SPEED_LIMIT_LOW)/2))
 
 unsigned int m1_pulseCount = 0;
 unsigned int m3_pulseCount = 0;
 unsigned int m_endCount = -1;
+unsigned int m_update_speed = 1;
 
-unsigned int m1_speed = SPEED_LIMIT_MAX;
-unsigned int m3_speed = SPEED_LIMIT_MAX;
+unsigned int m1_speed = SPEED_LIMIT_LOW;
+unsigned int m3_speed = SPEED_LIMIT_MID;
 #define HISTORY_LEN 512
 int diff_history[HISTORY_LEN];
 int diff_history_idx = 0;
 
 void updatespeed(unsigned int* a_speed, int a_diff)
 {
+  //a_diff = (a_diff  & (-1));
   if(diff_history_idx < HISTORY_LEN)
   {
     diff_history[diff_history_idx] = a_diff;
@@ -44,13 +46,17 @@ void m1_countPulse() {
   if(m1_speed > SPEED_LIMIT_MAX) m1_speed = SPEED_LIMIT_MAX;
 
   // update speed
-  int l_diff = (m1_pulseCount - m3_pulseCount - 1);
+  int l_diff = (m1_pulseCount - m3_pulseCount);
   updatespeed(&m1_speed, l_diff);
   updatespeed(&m3_speed, -l_diff);
-  
-  //motor1.setSpeed(m1_speed);
-  motor3.setSpeed(m3_speed);
-  
+
+  if( m_update_speed ) {
+    motor1.setSpeed(m1_speed);
+    motor3.setSpeed(m3_speed);
+  } else {
+    motor1.setSpeed(135);
+  }
+    
   if(m1_pulseCount > m_endCount)
     motor1.run(RELEASE);
 }
@@ -58,15 +64,21 @@ void m1_countPulse() {
 void m3_countPulse() {
   m3_pulseCount++;
 
-  if(m3_speed > SPEED_LIMIT_MAX) m3_speed = SPEED_LIMIT_MID;
+  if(m3_speed > SPEED_LIMIT_MAX) m3_speed = SPEED_LIMIT_LOW;
 
   // update speed
   int l_diff = m3_pulseCount - m1_pulseCount;
   updatespeed(&m3_speed, l_diff);
-  //updatespeed(&m1_speed, -l_diff);
+  updatespeed(&m1_speed, -l_diff);
   
-  motor1.setSpeed(m1_speed);
-  motor3.setSpeed(m3_speed);
+  if( m_update_speed ) {
+    motor1.setSpeed(m1_speed);
+    motor3.setSpeed(m3_speed);
+  } else {
+    motor3.setSpeed(175);
+  }
+  
+  
   if(m3_pulseCount > m_endCount)
     motor3.run(RELEASE);
 }
