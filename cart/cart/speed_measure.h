@@ -5,9 +5,12 @@
 #define M3_ENCODER_PIN 17   // Connect the encoder's signal pin to Arduino A3 (Interrupt 0)
 #define SLOTS_PER_REV 20 // Number of slots on your encoder wheel
 
+//#define SPEED_LIMIT_MAX (200)
+//#define SPEED_LIMIT_LOW (((long)(SPEED_LIMIT_MAX)*170/250))
 #define SPEED_LIMIT_MAX (200)
 #define SPEED_LIMIT_LOW (((long)(SPEED_LIMIT_MAX)*170/250))
 #define SPEED_LIMIT_HIGH (SPEED_LIMIT_MAX)
+#define SPEED_LIMIT_MID ((long)((SPEED_LIMIT_MAX+SPEED_LIMIT_LOW)/2))
 
 unsigned int m1_pulseCount = 0;
 unsigned int m3_pulseCount = 0;
@@ -15,11 +18,20 @@ unsigned int m_endCount = -1;
 
 unsigned int m1_speed = SPEED_LIMIT_MAX;
 unsigned int m3_speed = SPEED_LIMIT_MAX;
+#define HISTORY_LEN 512
+int diff_history[HISTORY_LEN];
+int diff_history_idx = 0;
 
 void updatespeed(unsigned int* a_speed, int a_diff)
 {
+  if(diff_history_idx < HISTORY_LEN)
+  {
+    diff_history[diff_history_idx] = a_diff;
+    diff_history_idx++;
+  }
+    
   unsigned int l_speed = *a_speed;
-  l_speed = l_speed - 4 * a_diff;
+  l_speed = l_speed - a_diff;
   if(l_speed < SPEED_LIMIT_LOW) l_speed = SPEED_LIMIT_LOW;
   if(l_speed > SPEED_LIMIT_HIGH) l_speed = SPEED_LIMIT_HIGH;
 
@@ -29,14 +41,14 @@ void updatespeed(unsigned int* a_speed, int a_diff)
 void m1_countPulse() {
   m1_pulseCount++;
 
-  //if(m1_pulseCount & 0x40) m1_pulseCount++;
+  if(m1_speed > SPEED_LIMIT_MAX) m1_speed = SPEED_LIMIT_MAX;
 
   // update speed
-  int l_diff = m1_pulseCount - m3_pulseCount;
+  int l_diff = (m1_pulseCount - m3_pulseCount - 1);
   updatespeed(&m1_speed, l_diff);
   updatespeed(&m3_speed, -l_diff);
   
-  motor1.setSpeed(m1_speed);
+  //motor1.setSpeed(m1_speed);
   motor3.setSpeed(m3_speed);
   
   if(m1_pulseCount > m_endCount)
@@ -46,10 +58,12 @@ void m1_countPulse() {
 void m3_countPulse() {
   m3_pulseCount++;
 
+  if(m3_speed > SPEED_LIMIT_MAX) m3_speed = SPEED_LIMIT_MID;
+
   // update speed
   int l_diff = m3_pulseCount - m1_pulseCount;
   updatespeed(&m3_speed, l_diff);
-  updatespeed(&m1_speed, -l_diff);
+  //updatespeed(&m1_speed, -l_diff);
   
   motor1.setSpeed(m1_speed);
   motor3.setSpeed(m3_speed);
@@ -103,6 +117,7 @@ void SpeedMeasureSetCount(int a_c)
   m1_pulseCount = 0;
   m3_pulseCount = 0;
   m_endCount = a_c;
+  diff_history_idx = 0;
 }
 
 void SpeedMeasurePrint(void)
@@ -112,8 +127,16 @@ void SpeedMeasurePrint(void)
   Serial.print(" : ");
   Serial.println(m3_pulseCount);  
 
+  Serial.print("History: ");
+  for(int i = 0; i < HISTORY_LEN; i++)
+  {
+    Serial.print(diff_history[i]);
+    Serial.print(" ");
+  }
+  Serial.println("History End");
   m1_pulseCount = 0;
   m3_pulseCount = 0;
+  diff_history_idx = 0;
 }
 
 void SpeedMeasurePrintParam(void)

@@ -26,10 +26,12 @@ int MeasureDistance() {
   delayMicroseconds(10);
 
   // TODO mask interrupts
+  noInterrupts();
   digitalWrite(g_us_trig, LOW);
 
   float duration = pulseIn(g_us_echo, HIGH);
   // TODO unmask interrupts
+  interrupts();
   
   float distance = (duration*.0343)/2;
   Serial.print("Distance: ");
@@ -62,7 +64,7 @@ void loop_ultrasonic(TypeDist* a_dist)
   delay(300);  
 
   Serial.print("End: ");
-  a_dist->rt = MeasureDistance();
+  a_dist->lf = MeasureDistance();
   // now scan back from 180 to 0 degrees
   for(angle = END_ANGLE; angle >= START_ANGLE; angle--)    
   {                                
@@ -72,7 +74,7 @@ void loop_ultrasonic(TypeDist* a_dist)
   delay(300);                   
 
   Serial.print("Start: ");
-  a_dist->lf = MeasureDistance();
+  a_dist->rt = MeasureDistance();
   // now scan back from 180 to 0 degrees
   for(angle = START_ANGLE; angle <= STRAIGHT_ANGLE; angle++)    
   {                                

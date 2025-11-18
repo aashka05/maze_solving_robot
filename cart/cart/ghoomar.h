@@ -1,4 +1,5 @@
 
+#define Trun90_COUNT  (15)
 
 void Ghoomar1(void)
 {
@@ -39,31 +40,31 @@ void Ghoomar2(void)
 void Ghoomar_left90(void)
 {
   Serial.print("Left");
-  SpeedMeasureSetCount(9);
+  SpeedMeasureSetCount(Trun90_COUNT);
   delay(200);
+  //motor1.run(FORWARD);
   motor3.run(BACKWARD);
-  motor1.run(FORWARD);
-  delay(200);
-  motor1.setSpeed(SPEED_LIMIT_MAX);
-  motor3.setSpeed(SPEED_LIMIT_MAX);
+  //delay(200);
+  //motor1.setSpeed(SPEED_LIMIT_MAX);
+  motor3.setSpeed(250); //SPEED_LIMIT_MAX);
 }
 
 void Ghoomar_right90(void)
 {
   Serial.print("Right");
-  SpeedMeasureSetCount(9);
+  SpeedMeasureSetCount(Trun90_COUNT);
   delay(200);
-  motor3.run(FORWARD);
   motor1.run(BACKWARD);
-  delay(200);
-  motor1.setSpeed(SPEED_LIMIT_MAX);
-  motor3.setSpeed(SPEED_LIMIT_MAX);
+  //motor3.run(FORWARD);
+  //delay(200);
+  motor1.setSpeed(250); //SPEED_LIMIT_MAX);
+  //motor3.setSpeed(SPEED_LIMIT_MAX);
 }
 
 void Ghoomar_left_right()
 {
   int i;
-  for(i = 0; i < 5; i++)
+  for (i = 0; i < 5; i++)
   {
     Ghoomar_left90();
     delay(2000);
@@ -84,12 +85,12 @@ void Ghoomar_test(void)
 
 void Ghoomar_Stright(int a_m1_speed, int a_m3_speed, int a_dist, int a_dir)
 {
-  Serial.print("Right");
+  Serial.print("Stright");
   SpeedMeasureSetCount(a_dist);
   delay(200);
   motor1.setSpeed(a_m1_speed);
-  motor3.setSpeed(a_m3_speed);  
-  if(a_dir > 0)
+  motor3.setSpeed(a_m3_speed);
+  if (a_dir > 0)
   {
     motor3.run(BACKWARD);
     motor1.run(BACKWARD);
@@ -97,6 +98,34 @@ void Ghoomar_Stright(int a_m1_speed, int a_m3_speed, int a_dist, int a_dir)
   else
   {
     motor3.run(FORWARD);
-    motor1.run(FORWARD);    
+    motor1.run(FORWARD);
+  }
+}
+
+void Ghoomar_Go()
+{
+  SpeedMeasureSetCount(-1);
+  motor3.run(BACKWARD);
+  motor1.run(BACKWARD);  
+}
+
+void Ghoomar_Stop()
+{
+  motor1.run(RELEASE);
+  motor3.run(RELEASE);  
+}
+
+void Ghoomer_turn(TypeDist* a_dist)
+{
+  if (a_dist->st < 9)
+  {
+    if (a_dist->lf > a_dist->rt)
+    {
+      Ghoomar_left90();
+    }
+    else
+    {
+      Ghoomar_right90();
+    }
   }
 }
